@@ -2,6 +2,8 @@ import {
     SeparatorSpacingSize,
     MessageFlags,
     ApplicationCommandOptionType,
+    ButtonStyle,
+    ComponentType,
 } from "discord.js";
 import { maxPoints } from "@/config";
 import {
@@ -10,6 +12,8 @@ import {
     Container,
     TextDisplay,
     Separator,
+    ActionRow,
+    Button,
 } from "commandkit";
 import { db } from "@/db/prisma";
 import { commandGuilds } from "@/util/commandGuilds";
@@ -114,27 +118,105 @@ export const chatInput: ChatInputCommand = async ({ interaction }) => {
             orderBy: { points: "desc" },
         });
 
-        const container = (
-            <Container accentColor={0x75c8ff}>
-                <TextDisplay>## Staff Points</TextDisplay>
-                <Separator spacing={SeparatorSpacingSize.Small} />
-                <TextDisplay>
-                    {allStats.length == 0
-                        ? "No data."
-                        : allStats
-                              .map(
-                                  (stat) =>
-                                      `<@${stat.user}> - _\`${Math.round(stat.points * 100) / 100}\` points_`
-                              )
-                              .join("\n")}
-                </TextDisplay>
-            </Container>
-        );
+        const pageSize = 20;
+        const pageCount = Math.max(1, Math.ceil(allStats.length / pageSize));
+        const ids = {
+            first: `pointsAdminFirst:${interaction.id}`,
+            prev: `pointsAdminPrev:${interaction.id}`,
+            next: `pointsAdminNext:${interaction.id}`,
+            last: `pointsAdminLast:${interaction.id}`,
+        };
 
-        return await interaction.editReply({
-            components: [container],
+        const renderPage = (page: number, showButtons: boolean) => {
+            const start = page * pageSize;
+            const pageStats = allStats.slice(start, start + pageSize);
+            return (
+                <Container accentColor={0x75c8ff}>
+                    <TextDisplay>## Staff Points</TextDisplay>
+                    <Separator spacing={SeparatorSpacingSize.Small} />
+                    <TextDisplay>
+                        {pageStats.length == 0
+                            ? "No data."
+                            : pageStats
+                                  .map(
+                                      (stat, i) =>
+                                          `${start + i + 1}. <@${stat.user}> - _\`${Math.round(stat.points * 100) / 100}\` points_`
+                                  )
+                                  .join("\n")}
+                    </TextDisplay>
+                    <Separator spacing={SeparatorSpacingSize.Small} />
+                    <TextDisplay>
+                        {`-# Page ${page + 1} of ${pageCount} • ${allStats.length} staff members`}
+                    </TextDisplay>
+                    {showButtons && pageCount > 1 ? (
+                        <ActionRow>
+                            <Button
+                                customId={ids.first}
+                                style={ButtonStyle.Secondary}
+                                disabled={page === 0}
+                            >
+                                ⏮ First
+                            </Button>
+                            <Button
+                                customId={ids.prev}
+                                style={ButtonStyle.Primary}
+                                disabled={page === 0}
+                            >
+                                ◀ Previous
+                            </Button>
+                            <Button
+                                customId={ids.next}
+                                style={ButtonStyle.Primary}
+                                disabled={page === pageCount - 1}
+                            >
+                                Next ▶
+                            </Button>
+                            <Button
+                                customId={ids.last}
+                                style={ButtonStyle.Secondary}
+                                disabled={page === pageCount - 1}
+                            >
+                                Last ⏭
+                            </Button>
+                        </ActionRow>
+                    ) : null}
+                </Container>
+            );
+        };
+
+        let page = 0;
+        const reply = await interaction.editReply({
+            components: [renderPage(page, true)],
             flags: MessageFlags.IsComponentsV2,
         });
+
+        if (pageCount <= 1) return;
+
+        const collector = reply.createMessageComponentCollector({
+            componentType: ComponentType.Button,
+            filter: (i) =>
+                i.user.id === interaction.user.id &&
+                Object.values(ids).includes(i.customId),
+            idle: 5 * 60_000,
+        });
+
+        collector.on("collect", async (i) => {
+            if (i.customId === ids.first) page = 0;
+            else if (i.customId === ids.prev) page = Math.max(0, page - 1);
+            else if (i.customId === ids.next)
+                page = Math.min(pageCount - 1, page + 1);
+            else if (i.customId === ids.last) page = pageCount - 1;
+
+            await i.update({ components: [renderPage(page, true)] });
+        });
+
+        collector.on("end", async () => {
+            await interaction
+                .editReply({ components: [renderPage(page, false)] })
+                .catch(() => {});
+        });
+
+        return;
     } else if (subcommand === "find") {
         const user = interaction.options.getUser("user", true);
         const points = await db.staff_points.upsert({
