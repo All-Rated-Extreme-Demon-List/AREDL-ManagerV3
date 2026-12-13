@@ -10,7 +10,6 @@ import {
 import { api } from "@/api.js";
 import { Logger } from "commandkit";
 import { task } from "@commandkit/tasks";
-import { PaginatedResponse } from "@/types/api";
 import { db } from "@/db/prisma";
 import { Submission } from "@/types/record";
 
@@ -35,41 +34,33 @@ export default task({
         }
 
         const submissions: Submission[] = [];
-        const classicSubmissionsRes = await api.send<
-            PaginatedResponse<Submission>
-        >(
+        const classicSubmissionsRes = await api.getAllPages<Submission>(
             "/aredl/submissions",
-            "GET",
-            { per_page: 999, status_filter: "UnderConsideration" },
-            undefined
+            { status_filter: "UnderConsideration" }
         );
         if (classicSubmissionsRes.error) {
             Logger.error(
                 `Scheduled - Error getting classic submissions: status ${classicSubmissionsRes.status}\n${classicSubmissionsRes.data.message}`
             );
         } else {
-            const classicSubmissions = classicSubmissionsRes.data.data;
+            const classicSubmissions = classicSubmissionsRes.data;
             submissions.push(...classicSubmissions);
         }
-        const platSubmissionsRes = await api.send<
-            PaginatedResponse<Submission>
-        >(
-            "/arepl/submissions",
-            "GET",
-            { per_page: 999, status_filter: "UnderConsideration" },
-            undefined
+        const platSubmissionsRes = await api.getAllPages<Submission>(
+            "/platformer/submissions",
+            { status_filter: "UnderConsideration" }
         );
         if (platSubmissionsRes.error) {
             Logger.error(
                 `Scheduled - Error getting platformer submissions: status ${platSubmissionsRes.status}\n${platSubmissionsRes.data.message}`
             );
         } else {
-            const platSubmissions = platSubmissionsRes.data.data;
+            const platSubmissions = platSubmissionsRes.data;
             submissions.push(...platSubmissions);
         }
 
         await submissions.sort(
-            (a, b) => b.updated_at.getTime() - a.updated_at.getTime()
+            (a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at)
         );
 
         const alreadyReminded = await db.sentUcReminders.findMany();
@@ -78,7 +69,7 @@ export default task({
             const submissionExists = submissions.find(
                 (submission) => submission.id === reminded.id
             );
-            if (!submissionExists) {
+            if (!submissionExists && !classicSubmissionsRes.error && !platSubmissionsRes.error) {
                 await db.sentUcReminders.delete({
                     where: { id: reminded.id },
                 });
@@ -96,7 +87,7 @@ export default task({
             ) {
                 continue;
             }
-            const updatedAt = submission.updated_at;
+            const updatedAt = new Date(submission.updated_at);
             // ucReminderThreshold in days
             const threshold = new Date(
                 Date.now() - ucReminderThreshold * 24 * 60 * 60 * 1000

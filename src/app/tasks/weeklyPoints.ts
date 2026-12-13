@@ -49,7 +49,7 @@ const getShifts = async (cutoff: Date) => {
             return shifts.filter(
                 (shift) =>
                     new Date(shift.end_at) >= cutoff &&
-                    shift.status !== "Running"
+                    shift.status !== "Running" && shift.status !== "Excused"
             );
         }
     }

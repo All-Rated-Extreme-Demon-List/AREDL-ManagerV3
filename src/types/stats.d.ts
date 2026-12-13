@@ -11,7 +11,7 @@ export interface DailyStatistics {
 }
 
 export interface LevelStatistics {
-    level: BaseLevel;
+    level: BaseLevel | null;
     records: number;
 }
 

@@ -8,7 +8,6 @@ import { EmbedBuilder } from "discord.js";
 import { Logger } from "commandkit";
 import { task } from "@commandkit/tasks";
 import { Shift } from "@/types/shift";
-import { PaginatedResponse } from "@/types/api";
 import { db } from "@/db/prisma";
 import { User } from "@/types/user";
 
@@ -17,12 +16,9 @@ export default task({
     schedule: enableShiftReminders ? sendShiftRemindersSchedule : undefined,
     async execute({ client }) {
         Logger.info("Scheduled - Sending shift reminders");
-        const shiftsResponse = await api.send<PaginatedResponse<Shift>>(
-            "/shifts",
-            "GET",
-            { per_page: 999, status: "Running" },
-            undefined
-        );
+        const shiftsResponse = await api.getAllPages<Shift>("/shifts", {
+            status: "Running",
+        });
 
         if (shiftsResponse.error) {
             Logger.error(
@@ -31,7 +27,7 @@ export default task({
             return;
         }
 
-        const shifts = shiftsResponse.data.data;
+        const shifts = shiftsResponse.data;
         const now = new Date();
 
         for (const shift of shifts) {

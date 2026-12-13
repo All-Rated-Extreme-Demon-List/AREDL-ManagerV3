@@ -120,9 +120,7 @@ export const command: CommandData = {
 export const autocomplete: AutocompleteCommand = async ({ interaction }) => {
     const focused = interaction.options.getFocused(true);
     if (focused.name === "level") {
-        const res = await api.send<Level[]>("/aredl/levels", "GET", {
-            name_contains: focused.value.toLowerCase(),
-        });
+        const res = await api.send<Level[]>("/aredl/levels", "GET");
         if (res.error) {
             return;
         }
@@ -233,7 +231,7 @@ export const chatInput: ChatInputCommand = async ({ interaction }) => {
                 const thumbnail = new ThumbnailBuilder()
                     .setURL(thumbnailURL)
                     .setDescription(
-                        `Verified by [${verification.submitted_by.global_name}](https://aredl.net/profiles/${verification.submitted_by.id}), published by [${level.publisher.global_name}](https://aredl.net/profiles/${level.publisher.id})`
+                        `Verified by [${verification.submitted_by.global_name}](https://aredl.net/profile/user/${verification.submitted_by.id}), published by [${level.publisher.global_name}](https://aredl.net/profile/user/${level.publisher.id})`
                     );
 
                 section.setThumbnailAccessory(thumbnail);
@@ -241,16 +239,16 @@ export const chatInput: ChatInputCommand = async ({ interaction }) => {
                 const verInfoText = new TextDisplayBuilder().setContent(
                     `Verified by [${
                         verification.submitted_by.global_name
-                    }](https://aredl.net/profiles/${
+                    }](https://aredl.net/profile/user/${
                         verification.submitted_by.id
                     }), published by [${
                         level.publisher.global_name
-                    }](https://aredl.net/profiles/${level.publisher.id})${
+                    }](https://aredl.net/profile/user/${level.publisher.id})${
                         levelCreators.length > 0
                             ? `, created by ${levelCreators
                                   .map(
                                       (cr) =>
-                                          `[${cr.global_name}](https://aredl.net/profiles/${cr.id})`
+                                          `[${cr.global_name}](https://aredl.net/profile/user/${cr.id})`
                                   )
                                   .join(", ")}`
                             : ``
@@ -302,13 +300,12 @@ export const chatInput: ChatInputCommand = async ({ interaction }) => {
             const tags = new TextDisplayBuilder().setContent(
                 "Tags: " +
                     level.tags
-                        .map(
-                            (tag) =>
-                                `[${tag}](https://aredl.net/list?tag_${tag.replace(
-                                    " ",
-                                    "+"
-                                )}=true)`
-                        )
+                        .map((tag) => {
+                            const filters = JSON.stringify({
+                                tags: { [tag.id]: true },
+                            });
+                            return `[${tag.name}](https://aredl.net/list?filters=${encodeURIComponent(filters)})`;
+                        })
                         .join(", ")
             );
             container.addTextDisplayComponents(tags);
@@ -382,7 +379,7 @@ export const chatInput: ChatInputCommand = async ({ interaction }) => {
                             <TextDisplay>
                                 {`- #${entry.rank} - ${
                                     entry.clan
-                                        ? `[[${entry.clan.tag}]](https://aredl.net/clans/${entry.clan.id}) `
+                                        ? `[[${entry.clan.tag}]](https://aredl.net/profile/clan/${entry.clan.id}) `
                                         : ""
                                 }${
                                     showDiscordUser
@@ -392,7 +389,7 @@ export const chatInput: ChatInputCommand = async ({ interaction }) => {
                             </TextDisplay>
                             <Button
                                 style={ButtonStyle.Link}
-                                url={`https://aredl.net/profiles/${entry.user.id}`}
+                                url={`https://aredl.net/profile/user/${entry.user.id}`}
                             >
                                 Go
                             </Button>

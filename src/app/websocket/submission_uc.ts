@@ -24,7 +24,7 @@ export default {
         const [levelResponse, submitterResponse, reviewerResponse] =
             await Promise.all([
                 api.send<ExtendedLevel>(
-                    `${isPlat ? "/arepl" : "/aredl"}/levels/${data.level_id}`,
+                    `${isPlat ? "/platformer" : "/aredl"}/levels/${data.level_id}`,
                     "GET"
                 ),
                 api.send<User>(`/users/${data.submitted_by}`, "GET"),
@@ -82,11 +82,11 @@ export default {
                     inline: true,
                 },
                 {
-                    name: "LDM",
+                    name: "Custom copy ID",
                     value:
-                        !data.ldm_id || data.ldm_id === 0
+                        !data.custom_copy_id || data.custom_copy_id === 0
                             ? "None"
-                            : String(data.ldm_id),
+                            : String(data.custom_copy_id),
                     inline: true,
                 },
                 ...(data.completion_time

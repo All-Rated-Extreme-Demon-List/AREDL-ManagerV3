@@ -37,8 +37,8 @@ export const syncRoles = async (
     const shouldStack = interaction.options.getNumber("stack") !== 0;
 
     const [profileReq, areplReq, userReq] = await Promise.all([
-        api.send<Profile>(`/aredl/profile/${member.user.id}`),
-        api.send<Profile>(`/arepl/profile/${member.user.id}`),
+        api.send<Profile>(`/classic/profile/user/${member.user.id}`),
+        api.send<Profile>(`/platformer/profile/user/${member.user.id}`),
         api.send<UserResolved>(`/users/${member.user.id}`),
     ]);
 

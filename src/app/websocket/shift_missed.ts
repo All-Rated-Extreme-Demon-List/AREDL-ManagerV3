@@ -12,13 +12,9 @@ import { Logger } from "commandkit";
 import { Client, EmbedBuilder } from "discord.js";
 import { db } from "@/db/prisma";
 
-interface ShiftMissedData {
-    aredl: WebsocketFinishedShift[];
-}
-
 export default {
     notification_type: "SHIFTS_MISSED",
-    handle: async (client: Client, data: ShiftMissedData) => {
+    handle: async (client: Client, data: WebsocketFinishedShift[]) => {
         const guild = await client.guilds.fetch(guildId);
         const staffGuild = enableSeparateStaffServer
             ? await client.guilds.fetch(staffGuildId)
@@ -27,7 +23,7 @@ export default {
         const embeds = [];
 
         // AREDL
-        for (const shift of data.aredl) {
+        for (const shift of data) {
             let reviewer = foundReviewers.find(
                 (rev) => rev.id == shift.user_id
             );

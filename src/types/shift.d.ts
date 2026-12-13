@@ -1,6 +1,6 @@
 import { User } from "./user";
 
-type ShiftStatus = "Running" | "Completed" | "Expired";
+type ShiftStatus = "Running" | "Completed" | "Expired" | "Excused";
 
 export interface Shift {
     id: string;

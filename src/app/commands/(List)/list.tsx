@@ -69,9 +69,7 @@ export const command: CommandData = {
 
 export const autocomplete: AutocompleteCommand = async ({ interaction }) => {
     const focused = interaction.options.getFocused();
-    const res = await api.send<Level[]>("/aredl/levels", "GET", {
-        name_contains: focused.toLowerCase(),
-    });
+    const res = await api.send<Level[]>("/aredl/levels", "GET");
     if (res.error) {
         return;
     }

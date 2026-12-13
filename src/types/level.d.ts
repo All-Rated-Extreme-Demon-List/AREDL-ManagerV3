@@ -13,15 +13,16 @@ export interface BaseLevel extends NamedId {
 export interface Level extends BaseLevel {
     publisher_id: string;
     tags: string[];
-    description: string;
 }
 
-export interface ExtendedLevel extends Level {
+export interface ExtendedLevel extends Omit<Level, "tags"> {
+    tags: NamedId[];
+    description: string | null;
     song: number;
     edel_enjoyment: number;
     is_edel_pending: boolean;
     gddl_tier: number;
-    nlw_tier: number;
+    nlw_tier: string | null;
     publisher: BaseUser;
     verifications: ProfileRecord[];
 }

@@ -62,9 +62,7 @@ export const command: CommandData = {
 
 export const autocomplete: AutocompleteCommand = async ({ interaction }) => {
     const focused = interaction.options.getFocused();
-    const res = await api.send<Level[]>("/aredl/levels", "GET", {
-        name_contains: focused.toLowerCase(),
-    });
+    const res = await api.send<Level[]>("/aredl/levels", "GET");
     if (res.error) {
         return;
     }
@@ -125,11 +123,18 @@ export const chatInput: ChatInputCommand = async ({ interaction }) => {
             return await interaction.editReply("Error fetching victors!");
         }
 
-        const { level, mutuals } = victorsRes.data;
+        const { mutuals } = victorsRes.data;
 
         if (mutuals.length === 0) {
             return await interaction.editReply("No mutual victors found!");
         }
+
+        const levelRes = await api.send<ExtendedLevel>(`/aredl/levels/${levelId}`);
+        if (levelRes.error) {
+            Logger.error(`Error fetching level ${levelId}: ${levelRes.data.message}`);
+            return await interaction.editReply("Error fetching level!");
+        }
+        const level = levelRes.data;
 
         const guild = interaction.client.guilds.cache.get(guildId);
         if (!guild) {
@@ -175,7 +180,7 @@ export const chatInput: ChatInputCommand = async ({ interaction }) => {
             .join(" ");
 
         const reply = await interaction.channel.send({
-            content: `${pings} Welcome to the **${level.name}** ${threadType.toLowerCase()} suggestion thread.${threadType === "Tags" ? (level.tags && level.tags.length > 0 ? `\n\n_Current tags: ${level.tags.join(", ")}_` : "") : level.description ? `\n\n_Current description: ${level.description}_` : ""}`,
+            content: `${pings} Welcome to the **${level.name}** ${threadType.toLowerCase()} suggestion thread.${threadType === "Tags" ? (level.tags && level.tags.length > 0 ? `\n\n_Current tags: ${level.tags.map((tag) => tag.name).join(", ")}_` : "") : level.description ? `\n\n_Current description: ${level.description}_` : ""}`,
             poll: {
                 question: {
                     text: `Do you agree with the suggestion above?`,

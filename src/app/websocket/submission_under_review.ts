@@ -28,11 +28,13 @@ export default {
         const [levelResponse, submitterResponse, reviewerResponse] =
             await Promise.all([
                 api.send<ExtendedLevel>(
-                    `${isPlat ? "/arepl" : "/aredl"}/levels/${data.level_id}`,
+                    `${isPlat ? "/platformer" : "/aredl"}/levels/${data.level_id}`,
                     "GET"
                 ),
                 api.send<User>(`/users/${data.submitted_by}`, "GET"),
-                api.send<User>(`/users/${data.reviewer_id}`, "GET"),
+                data.reviewer_id
+                    ? api.send<User>(`/users/${data.reviewer_id}`, "GET")
+                    : null,
             ]);
 
         if (levelResponse.error) {
@@ -49,7 +51,7 @@ export default {
             return;
         }
 
-        if (reviewerResponse.error) {
+        if (reviewerResponse?.error) {
             Logger.error(
                 `Error fetching reviewer data: ${reviewerResponse.data.message}`
             );
@@ -58,7 +60,7 @@ export default {
 
         const level = levelResponse.data;
         const submitter = submitterResponse.data;
-        const reviewer = reviewerResponse.data;
+        const reviewer = reviewerResponse?.data;
         const submitterDisplayValue = getUserDisplayValue(submitter);
         const reviewerDisplayValue = getUserDisplayValue(reviewer);
 
@@ -93,11 +95,11 @@ export default {
                     inline: true,
                 },
                 {
-                    name: "LDM",
+                    name: "Custom copy ID",
                     value:
-                        !data.ldm_id || data.ldm_id === 0
+                        !data.custom_copy_id || data.custom_copy_id === 0
                             ? "None"
-                            : String(data.ldm_id),
+                            : String(data.custom_copy_id),
                     inline: true,
                 },
                 ...(data.completion_time

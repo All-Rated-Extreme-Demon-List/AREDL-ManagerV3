@@ -1,5 +1,5 @@
 import { PaginatedResponse } from "./api";
-import { BaseLevel, ExtendedLevel, Level } from "./level";
+import { BaseLevel, Level } from "./level";
 import { BaseUser, Clan, User } from "./user";
 
 type SubmissionStatus =
@@ -56,7 +56,7 @@ export interface Submission {
     level: Level;
     submitted_by: User;
     mobile: boolean;
-    ldm_id?: number;
+    custom_copy_id?: number | null;
     completion_time: number | undefined;
     video_url: string;
     raw_url?: string;
@@ -70,7 +70,7 @@ export interface Submission {
     locked: boolean;
     priority_value: number;
     created_at: Date;
-    updated_at: Date;
+    updated_at: string;
 }
 
 export interface UnresolvedSubmission {
@@ -79,12 +79,12 @@ export interface UnresolvedSubmission {
     submitted_by: string;
     mobile: boolean;
     completion_time: number | undefined;
-    ldm_id?: number;
+    custom_copy_id?: number | null;
     video_url: string;
     raw_url?: string;
     mod_menu?: string;
     status: SubmissionStatus;
-    reviewer_id?: string;
+    reviewer_id?: string | null;
     private_reviewer_notes?: string;
     priority: boolean;
     reviewer_notes?: string;
@@ -96,7 +96,7 @@ export interface UnresolvedSubmission {
 }
 
 export interface MutualVictors {
-    level: ExtendedLevel;
-    other_level: ExtendedLevel;
+    level: Level;
+    other_level: Level;
     mutuals: User[];
 }

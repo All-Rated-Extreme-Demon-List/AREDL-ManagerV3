@@ -1,6 +1,6 @@
 import { Logger } from "commandkit";
 import { baseURL } from "@/config";
-import { ApiResponse } from "./types/api";
+import { ApiResponse, PaginatedResponse } from "./types/api";
 
 class ApiError extends Error {
     status: number;
@@ -76,6 +76,24 @@ const api = {
                 },
                 error: true,
             };
+        }
+    },
+    async getAllPages<T>(
+        path: string,
+        query: object
+    ): Promise<ApiResponse<T[]>> {
+        const items: T[] = [];
+        for (let page = 1; ; page++) {
+            const response = await api.send<PaginatedResponse<T>>(path, "GET", {
+                ...query,
+                page,
+                per_page: 100,
+            });
+            if (response.error) return response;
+            items.push(...response.data.data);
+            if (page >= response.data.pages) {
+                return { ...response, data: items };
+            }
         }
     },
 };

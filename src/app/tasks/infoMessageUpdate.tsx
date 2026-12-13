@@ -64,11 +64,9 @@ export const updateInfoMessage = async (client: Client<boolean>) => {
 
     const safeGetTotalRecords = (payload: ApiResponse<LevelStatistics[]>) => {
         try {
-            if (
-                Array.isArray(payload?.data) &&
-                payload.data[0]?.records != null
-            ) {
-                return safeNumber(payload.data[0].records, 0);
+            if (Array.isArray(payload?.data)) {
+                const total = payload.data.find((row) => row.level === null);
+                return safeNumber(total?.records, 0);
             }
         } catch {
             /* ignore */
@@ -399,7 +397,7 @@ export const updateInfoMessage = async (client: Client<boolean>) => {
             undefined
         ),
         api.send<PaginatedResponse<DailyStatistics>>(
-            "/arepl/statistics/submissions/daily",
+            "/platformer/statistics/submissions/daily",
             "GET",
             { per_page: 31, page: 1 },
             undefined
@@ -411,7 +409,7 @@ export const updateInfoMessage = async (client: Client<boolean>) => {
             undefined
         ),
         api.send<LevelStatistics[]>(
-            "/arepl/statistics/records",
+            "/platformer/statistics/records",
             "GET",
             undefined,
             undefined
@@ -423,7 +421,7 @@ export const updateInfoMessage = async (client: Client<boolean>) => {
             undefined
         ),
         api.send<SubmissionQueue>(
-            "/arepl/submissions/queue",
+            "/platformer/submissions/queue",
             "GET",
             undefined,
             undefined
