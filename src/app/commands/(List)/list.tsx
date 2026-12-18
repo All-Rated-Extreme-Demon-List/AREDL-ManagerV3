@@ -75,7 +75,7 @@ export const autocomplete: AutocompleteCommand = async ({ interaction }) => {
     }
     const levels = res.data;
     return await interaction.respond(
-        await levels
+        levels
             .filter(
                 (level) =>
                     level.name.toLowerCase().includes(focused.toLowerCase()) ||
@@ -166,19 +166,26 @@ export const chatInput: ChatInputCommand = async ({ interaction }) => {
                 allowedMentions: { parse: [] },
             });
         }
-        const members = await guild?.members.fetch().catch(() => undefined);
-        if (!members) {
-            const container = (
-                <Container accentColor={0xff0000}>
-                    <TextDisplay>## :x: Error</TextDisplay>
-                    <TextDisplay>Error fetching guild members!</TextDisplay>
-                </Container>
-            );
-            return await interaction.reply({
-                flags: [MessageFlags.IsComponentsV2, MessageFlags.Ephemeral],
-                components: [container],
-                allowedMentions: { parse: [] },
-            });
+
+        // Only request the victors who aren't already cached, by ID. This is a
+        // single gateway request (op 8) per 100 users instead of a full member
+        // list fetch, so it doesn't hit Discord's rate limits.
+        const uncachedIds = [
+            ...new Set(
+                mutuals
+                    .map((victor) => victor.discord_id)
+                    .filter(
+                        (id): id is string =>
+                            !!id && !guild.members.cache.has(id)
+                    )
+            ),
+        ];
+        for (let i = 0; i < uncachedIds.length; i += 100) {
+            await guild.members
+                .fetch({ user: uncachedIds.slice(i, i + 100) })
+                .catch((e) =>
+                    console.error("Failed to fetch mutual victor members:", e)
+                );
         }
 
         const victorsData = await Promise.all(
@@ -191,7 +198,7 @@ export const chatInput: ChatInputCommand = async ({ interaction }) => {
 
                 const member = !victor.discord_id
                     ? undefined
-                    : members.get(victor.discord_id);
+                    : guild.members.cache.get(victor.discord_id);
                 return {
                     username: `- ${victor.global_name}`,
                     discordTag: victor.discord_id
@@ -236,7 +243,7 @@ export const chatInput: ChatInputCommand = async ({ interaction }) => {
                     : "no_linked_discord";
                 const bType = b.discordTag
                     ? b.inServer
-                        ? a.noPingList
+                        ? b.noPingList
                             ? "no_ping_list"
                             : b.hasPerms
                               ? "has_opinion_perms"
