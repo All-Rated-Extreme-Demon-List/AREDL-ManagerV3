@@ -108,7 +108,7 @@ export const chatInput: ChatInputCommand = async ({ interaction }) => {
         const singularLevel = !ID2 || ID1 === ID2;
 
         const mutualsRes = await api.send<MutualVictors>(
-            `/aredl/records/mutual-victors?level_id=${ID1}&other_level_id=${ID2 || ID1}&high_extremes=${highExtremes}`
+            `/aredl/records/mutual-victors?list=classic&level_id=${ID1}&other_level_id=${ID2 || ID1}&high_extremes=${highExtremes}`
         );
 
         if (mutualsRes.error) {
