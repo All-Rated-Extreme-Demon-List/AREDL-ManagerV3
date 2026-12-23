@@ -111,3 +111,44 @@ model suggestionThreads {
   levelId String 
   tieBreakerId String?
 }
+
+enum UcShiftStatus {
+  Running
+  Completed
+  Missed
+  Excused
+}
+
+model ucShifts {
+  id           String           @id @default(uuid())
+  user         String
+  status       UcShiftStatus    @default(Running)
+  startAt      DateTime
+  endAt        DateTime
+  pointsChange Int? // set once the shift has been validated
+  remindedDays Int? // smallest reminder threshold (in days) already sent
+  records      ucShiftRecords[]
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt()
+
+  @@index([status, endAt])
+}
+
+model ucShiftRecords {
+  shiftId       String
+  submissionId  String
+  levelName     String
+  levelPosition Int?
+  submitter     String
+  completed     Boolean  @default(false) // set once the shift has been validated
+  shift         ucShifts @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+
+  @@id([shiftId, submissionId])
+  @@index([submissionId])
+}
+
+// one row per week that had its shifts assigned so they're never assigned twice
+model ucShiftCycles {
+  startAt   DateTime @id
+  createdAt DateTime @default(now())
+}

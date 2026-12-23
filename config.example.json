@@ -30,6 +30,14 @@
     "ucReminderThreshold": 3,
     "ucRemindersEnabled": false,
 
+    "enableUcShifts": true,
+    "ucShifterRoleID": "",
+    "ucShiftSchedule": "0 1 * * 1",
+    "ucShiftMaxRecords": 20,
+    "pointsOnUcShiftComplete": 3,
+    "maxPointsOnUcShiftMiss": 9,
+    "ucShiftLogsChannel": "",
+
     "pointsRoleIDs": {
         "50": ""
     },
@@ -70,5 +78,6 @@
 
     "claimUntilNotificationWaitMinutes": 10,
     "claimNotificationsExpirationMinutes": 10,
-    "staffChangelogChannelId": "12345678"
+    "staffChangelogChannelId": "",
+    "headModRoleId": ""
 }
