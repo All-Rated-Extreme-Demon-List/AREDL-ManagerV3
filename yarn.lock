@@ -2301,6 +2301,7 @@ __metadata:
     chart.js: "npm:^4.5.1"
     chartjs-node-canvas: "npm:^5.0.0"
     commandkit: "npm:^1.2.0-rc.12"
+    cron-parser: "npm:^5.5.0"
     discord.js: "npm:^14.24.0"
     dotenv: "npm:^17.3.1"
     eslint: "npm:^9.39.2"

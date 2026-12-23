@@ -24,6 +24,13 @@ export interface BotConfig {
     ucReminderChannel: string;
     ucReminderThreshold: number;
     ucRemindersEnabled: boolean;
+    enableUcShifts: boolean;
+    ucShifterRoleID: string;
+    ucShiftSchedule: string;
+    ucShiftMaxRecords: number;
+    pointsOnUcShiftComplete: number;
+    maxPointsOnUcShiftMiss: number;
+    ucShiftLogsChannel: string;
     pointsRoleIDs: RoleIdMap;
     packRoleIDs: RoleIdMap;
     topLevelRoleIDs: RoleIdMap;
